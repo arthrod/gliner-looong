@@ -1,0 +1,56 @@
+experiment:
+  name: instance3_gliner2_full
+  model_type: gliner2
+runtime:
+  output_root: .
+data:
+  hf_dataset: arthrod/amd-pii-generator-dataprivateDataset
+  hf_split: train
+  text_field: generated_sample_PII
+  masked_text_field: generated_sample_masked
+  annotation_field: items_used
+  id_field: _id
+  meta_fields:
+  - timestamp
+  - context
+  - medium
+  - intent
+  - style
+  - _model_clean_generator
+  train_ratio: 0.98
+  val_ratio: 0.01
+  test_ratio: 0.01
+  seed: 42
+  streaming: true
+  add_masked_negatives: true
+  label_set: pii_all
+  force_rebuild: false
+  prepared_root: ./data
+train:
+  seed: 42
+  label_set: pii_all
+  include_descriptions: true
+  include_classification: false
+  include_negatives: true
+  base_model: fastino/gliner2-base-v1
+  use_lora: false
+  batch_size: 8
+  num_epochs: 2
+  encoder_lr: 5.0e-05
+  task_lr: 0.0001
+  warmup_steps: 500
+  eval_steps: 2000
+  save_steps: 2000
+  max_train_examples: null
+  max_val_examples: 5000
+eval:
+  label_set: pii_all
+  include_descriptions: true
+  iou_threshold: 0.5
+  fuzzy_threshold: 90
+  max_examples: 20000
+wandb:
+  enabled: true
+  project: pii-gliner
+  entity: null
+  run_name: instance3_gliner2_full

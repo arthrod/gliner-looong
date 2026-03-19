@@ -1,0 +1,21 @@
+experiment:
+  name: eval_run
+  model_type: gliner2
+runtime:
+  output_root: .
+data:
+  prepared_root: ./data
+eval:
+  label_set: pii_all
+  include_descriptions: true
+  iou_threshold: 0.5
+  fuzzy_threshold: 90
+  max_examples: null
+  threshold: 0.5
+train:
+  label_set: pii_all
+  include_descriptions: true
+wandb:
+  enabled: false
+  project: pii-gliner
+  entity: null

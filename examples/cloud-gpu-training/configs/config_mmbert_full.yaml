@@ -1,0 +1,67 @@
+model:
+  # mmBERT-base backbone — ModernBERT architecture, 22 layers, 768 hidden
+  # Same backbone as arthrod/gliner-pii-mmbert-base-token-v1.0 (F1=0.341)
+  model_name: "jhu-clsp/mmBERT-base"
+  name: "gliner-pii-mmbert-v2"
+  max_width: 100
+  hidden_size: 768
+  dropout: 0.3
+  fine_tune: true
+  subtoken_pooling: first
+  fuse_layers: false
+  represent_spans: false
+  post_fusion_schema: null
+  # token_level = BIO per-token classification (UniEncoderTokenGLiNER)
+  # markerV0   = span enumeration + classification (UniEncoderSpanGLiNER)
+  # We use token_level — same as v1.0
+  span_mode: token_level
+  max_types: 100
+  max_len: 1024
+  max_neg_type_ratio: 1
+
+data:
+  root_dir: /mnt/workspace/gliner-pii-mmbert-v2/models
+  train_data: /mnt/workspace/gliner-pii-mmbert-v2/data/train.json
+  val_data_dir: /mnt/workspace/gliner-pii-mmbert-v2/data/val.json
+
+training:
+  prev_path: null  # from scratch
+
+  # 374662 samples / batch 88 = 4258 steps/epoch x 5 epochs = 21290
+  num_steps: 21300
+  train_batch_size: 88
+  eval_batch_size: 80
+  eval_every: 2500
+  logging_steps: 10
+  warmup_ratio: 0.1
+  scheduler_type: "cosine"
+
+  # Loss — focal loss enabled (gamma=2.0), matching v1.0
+  loss_alpha: 0.75
+  loss_gamma: 2.0
+  loss_prob_margin: 0
+  label_smoothing: 0
+  loss_reduction: "sum"
+  negatives: 1.0
+  masking: "none"
+
+  # Learning rates — from v1.0 training_args.bin
+  lr_encoder: 1e-5
+  lr_others: 5e-5
+  weight_decay_encoder: 0.01
+  weight_decay_other: 0.01
+  max_grad_norm: 10.0
+
+  # Checkpointing
+  save_total_limit: 20
+
+  freeze_components: null
+
+  # Precision & reporting
+  bf16: true
+  report_to: "wandb"
+  run_name: "gliner-pii-mmbert-v2"
+  use_cpu: false
+
+  # Dataloader
+  dataloader_num_workers: 6

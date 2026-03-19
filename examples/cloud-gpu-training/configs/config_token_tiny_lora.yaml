@@ -1,0 +1,71 @@
+model:
+  # Tiny BERT backbone — 2 layers, 128 hidden, ~4.4M params
+  model_name: google/bert_uncased_L-2_H-128_A-2
+  name: "token level gliner"
+  max_width: 12
+  hidden_size: 128
+  dropout: 0.3
+  fine_tune: true
+  subtoken_pooling: first
+  fuse_layers: false
+  represent_spans: false
+  post_fusion_schema: null
+  span_mode: token_level
+  max_types: 100
+  max_len: 512
+  max_neg_type_ratio: 1
+
+data:
+  root_dir: gliner_logs_token_tiny_lora
+  train_data: "data/sample_data.json"
+  val_data_dir: "data/sample_data.json"
+
+training:
+  prev_path: null  # from scratch
+
+  num_steps: 10
+  train_batch_size: 2
+  eval_every: 5
+  logging_steps: 1
+  warmup_ratio: 0.1
+  scheduler_type: "cosine"
+
+  # Loss
+  loss_alpha: 0.75
+  loss_gamma: 0
+  loss_prob_margin: 0
+  label_smoothing: 0
+  loss_reduction: "sum"
+  negatives: 1.0
+  masking: "none"
+
+  # Learning rates — higher encoder LR for LoRA (only adapters are trained)
+  lr_encoder: 2e-4
+  lr_others: 3e-5
+  weight_decay_encoder: 0.1
+  weight_decay_other: 0.01
+  max_grad_norm: 10.0
+
+  # Checkpointing
+  save_total_limit: 2
+
+  freeze_components: null
+
+  # Reporting
+  report_to: "wandb"
+  run_name: "gliner-token-tiny-lora-test"
+  use_cpu: true
+
+# LoRA / PEFT adapter configuration
+lora:
+  enabled: true
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: "none"
+  # BERT uses "query"/"value"; DeBERTa uses "query_proj"/"value_proj"
+  target_modules:
+    - "query"
+    - "value"
+  task_type: "TOKEN_CLS"
+  modules_to_save: null

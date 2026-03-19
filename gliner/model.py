@@ -8,7 +8,6 @@ from typing import Any, Dict, List, Set, Tuple, Union, Optional
 from pathlib import Path
 
 import torch
-import onnxruntime as ort
 import transformers
 from tqdm import tqdm
 from torch import nn
@@ -47,15 +46,24 @@ from .decoding import (
 )
 from .training import Trainer, TrainingArguments
 from .evaluation import BaseNEREvaluator, BaseRelexEvaluator
-from .onnx.model import (
-    BaseORTModel,
-    BiEncoderSpanORTModel,
-    BiEncoderTokenORTModel,
-    UniEncoderSpanORTModel,
-    UniEncoderTokenORTModel,
-    UniEncoderSpanRelexORTModel,
-    UniEncoderTokenRelexORTModel,
-)
+try:
+    from .onnx.model import (
+        BaseORTModel,
+        BiEncoderSpanORTModel,
+        BiEncoderTokenORTModel,
+        UniEncoderSpanORTModel,
+        UniEncoderTokenORTModel,
+        UniEncoderSpanRelexORTModel,
+        UniEncoderTokenRelexORTModel,
+    )
+except ImportError:
+    BaseORTModel = None
+    BiEncoderSpanORTModel = None
+    BiEncoderTokenORTModel = None
+    UniEncoderSpanORTModel = None
+    UniEncoderTokenORTModel = None
+    UniEncoderSpanRelexORTModel = None
+    UniEncoderTokenRelexORTModel = None
 from .decoding.trie import LabelsTrie
 from .infer_packing import InferencePackingConfig
 from .modeling.base import (

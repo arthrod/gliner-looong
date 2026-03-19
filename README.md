@@ -25,10 +25,23 @@ GLiNER is a framework for training and deploying small Named Entity Recognition 
 
 ## Example Notebooks
 
-Explore various examples including finetuning, ONNX conversion, and synthetic data generation. 
+Explore various examples including finetuning, ONNX conversion, and synthetic data generation.
 
-- [Example Notebooks](https://github.com/urchade/GLiNER/tree/main/examples)
+- [Example Notebooks](examples/)
 - Finetune on Colab &nbsp;[<img align="center" src="https://colab.research.google.com/assets/colab-badge.svg" />](https://colab.research.google.com/drive/1HNKd74cmfS9tGvWrKeIjSxBt01QQS7bq?usp=sharing)
+
+### Community training examples
+
+These examples were developed while training GLiNER for PII extraction across different GPU environments. They work with stock `pip install gliner` — no source modifications required.
+
+- **[Cloud GPU Training](examples/cloud-gpu-training/)** — Self-contained training harness with LoRA support, HF Hub checkpoint uploads, NER evaluation callbacks, and auto-resume. Includes runners for vast.ai and remote server deployment via SCP.
+
+- **[Modal Training](examples/modal-training/)** — Serverless GPU training on [Modal](https://modal.com) for both GLiNER v1 and GLiNER2. LoRA finetuning on B200 GPUs with wandb logging and automatic HF Hub push. No local GPU needed.
+
+- **[PII Comparison (AMD/CUDA)](examples/pii-comparison-amd/)** — Config-driven experiment harness comparing GLiNER v1 and GLiNER2 on long-span PII extraction. Includes zero-shot baselines, threshold sweeps, and multi-metric evaluation (strict, overlap, fuzzy). Tested on AMD ROCm (MI200/MI300) and NVIDIA CUDA.
+
+> **Note on token-level training:** If you're using token-level models (`span_mode: token_level`) with a custom backbone, make sure `vocab_size` and `class_token_index` in your config are set to `-1` so GLiNER auto-adds its special tokens. Hardcoding these values for a backbone that doesn't already have `<<ENT>>`, `<<SEP>>`, and `[FLERT]` in its vocabulary will cause silent zero-loss training. See [#332](https://github.com/urchade/GLiNER/issues/332) for details.
+
 ## 🛠 Installation & Usage
 
 ### Installation

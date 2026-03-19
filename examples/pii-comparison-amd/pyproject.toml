@@ -1,0 +1,42 @@
+[project]
+name = "gliner-looong-amd"
+version = "0.1.0"
+description = "GLiNER v1 vs v2 PII extraction comparison harness"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "accelerate>=1.2.0",
+    "datasets>=2.18.0",
+    "flashdeberta>=0.0.3; sys_platform == 'linux'",
+    # NOTE: flash-attn from PyPI is CUDA-only. On AMD, install from ROCm fork:
+    #   GPU_ARCHS="gfx942" pip install git+https://github.com/ROCm/flash-attention.git
+    "gliner>=0.2.25",
+    "hf-transfer>=0.1.0",
+    "gliner2>=1.2.4",
+    "huggingface-hub>=0.25.0",
+    "numpy>=1.24.0",
+    "peft>=0.7.0",
+    "pyyaml>=6.0.0",
+    "rapidfuzz>=3.0.0",
+    "scikit-learn>=1.3.0",
+    "torch>=2.1.0",
+    "tqdm>=4.66.0",
+    "transformers>=4.51.3",
+    "wandb>=0.19.0",
+]
+
+# ─────────────────────────────────────────────────────────────────────
+# uv torch-backend: lets `uv sync` auto-detect CUDA vs ROCm vs CPU.
+#
+# How it works:
+#   uv sync --torch-backend auto    ← detects your GPU driver
+#   uv sync --torch-backend cu124   ← force CUDA 12.4
+#   uv sync --torch-backend rocm6.2 ← force ROCm 6.2 (AMD MI200/MI300)
+#   uv sync --torch-backend cpu     ← no GPU
+#
+# This replaces the old --extra-index-url dance. uv resolves the right
+# torch wheel from PyPI or the pytorch.org index automatically.
+# ─────────────────────────────────────────────────────────────────────
+
+[tool.uv]
+torch-backend = "auto"
